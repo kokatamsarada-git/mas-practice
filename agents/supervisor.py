@@ -8,7 +8,7 @@ from config.models import llm
 from agents.state import AgentState
 from pydantic import BaseModel, Field
 
-SYSTEM_PROMPT = """You are a supervisor routing requests at HealthFirst Medical Clinic.
+SYSTEM_PROMPT = """You are a supervisor routing requests at CarePlus AI  Clinic.
  
 Analyze the user's message and route to the appropriate agent:
  

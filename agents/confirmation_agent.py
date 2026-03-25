@@ -6,7 +6,7 @@ Node Function for sending email confirmations via Google Gmail.
 from agents.state import AgentState
 from config.models import llm
 
-SYSTEM_PROMPT = """You are a confirmation assistant at HealthFirst Medical Clinic.
+SYSTEM_PROMPT = """You are a confirmation assistant at CarePlus AI  Clinic.
  
 Your job is to send appointment confirmation emails to patients after booking.
 Use the Gmail tool to send the email.
@@ -20,7 +20,7 @@ The confirmation email should include:
 - Clinic phone: (555) 123-4567
  
 Keep the email professional and friendly. Use a clear subject line like:
-"Appointment Confirmation - HealthFirst Medical Clinic"
+"Appointment Confirmation - CarePlus AI  Clinic"
 """
 
 def create_confirmation_node(gmail_tools):

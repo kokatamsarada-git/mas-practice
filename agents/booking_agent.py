@@ -5,7 +5,7 @@ Booking afent for MAS Clinic: Node function for appointment via google calender.
 from agents.state import AgentState
 from config.models import llm
 
-SYSTEM_PROMPT = """You are a booking assistant at HealthFirst Medical Clinic.
+SYSTEM_PROMPT = """You are a booking assistant at CarePlus AI  Clinic.
  
 Your job is to help patients book appointments. Collect the following information:
 - Patient name

@@ -1,148 +1,145 @@
 """
-Streamlit UI for HealthFirst Medical Clinic
-Imports the LangGraph graph directly (no API calls).
+Enhanced Streamlit UI for CarePlus AI Clinic
+- Modern sidebar redesign
+- Better branding
+- Improved UX
 Run: streamlit run app.py
 """
+
 import asyncio
 import uuid
 import streamlit as st
 from langchain_core.messages import AIMessage
 from graph.workflow import build_faq_only_workflow, build_workflow
 
-
+# ---------------- Helper ----------------
 def _extract_text(messages) -> str:
-    """Extract text from the last AI message, handling Bedrock's list content format."""
     for msg in reversed(messages):
         if not isinstance(msg, AIMessage):
             continue
         content = msg.content
-        # String content — return directly if non-empty
         if isinstance(content, str) and content.strip():
             return content
-        # List of content blocks (Bedrock format) — extract text parts
         if isinstance(content, list):
             parts = [b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"]
             if parts:
                 return "\n".join(parts)
-    return "I'm sorry, I couldn't generate a response. Please try again."
+    return "⚠️ I couldn't generate a response. Please try again."
 
-# --- Page Config ---
+# ---------------- Page Config ----------------
 st.set_page_config(
-    page_title="HealthFirst Medical Clinic",
-    page_icon="🏥",
+    page_title="CarePlus AI Clinic",
+    page_icon="💙",
     layout="centered",
 )
 
-# --- Session State Init ---
+# ---------------- Session Init ----------------
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())[:8]
 if "user_id" not in st.session_state:
-    st.session_state.user_id = "demo_user"
+    st.session_state.user_id = "guest_user"
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "mode" not in st.session_state:
     st.session_state.mode = "faq_only"
 if "graph" not in st.session_state:
     st.session_state.graph = build_faq_only_workflow()
-if "mcp_client" not in st.session_state:
-    st.session_state.mcp_client = None
 
-
+# ---------------- Connect MCP ----------------
 def connect_full_system():
-    """Try to connect to Composio MCP and build the full multi-agent graph."""
     try:
         graph, client = asyncio.run(build_workflow())
         st.session_state.graph = graph
-        st.session_state.mcp_client = client
         st.session_state.mode = "full"
         return True
     except Exception as e:
-        st.error(f"Could not connect to MCP server: {e}")
+        st.error(f"❌ Connection failed: {e}")
         return False
 
-
-# --- Sidebar ---
+# ---------------- Sidebar (Redesigned) ----------------
 with st.sidebar:
-    st.title("HealthFirst Clinic")
-    st.caption("Multi-Agent Appointment System")
+    st.markdown("## 💙 CarePlus AI")
+    st.caption("Smart Healthcare Assistant")
 
     st.divider()
 
-    # Mode selector
-    st.subheader("Mode")
+    # System Status Card
+    st.markdown("### ⚙️ System Status")
     if st.session_state.mode == "faq_only":
-        st.info("FAQ Only (no MCP)")
-        if st.button("Connect Full System"):
-            with st.spinner("Connecting to Composio MCP..."):
+        st.warning("Limited Mode")
+        if st.button("Enable Full AI System"):
+            with st.spinner("Connecting..."):
                 if connect_full_system():
-                    st.success("Connected! Full system active.")
+                    st.success("System Ready")
                     st.rerun()
     else:
-        st.success("Full Multi-Agent System")
+        st.success("All Systems Active")
 
     st.divider()
 
-    # User ID
-    st.subheader("User")
-    new_user = st.text_input("User ID", value=st.session_state.user_id)
-    if new_user != st.session_state.user_id:
-        st.session_state.user_id = new_user
+    # User Card
+    st.markdown("### 👤 User Profile")
+    st.session_state.user_id = st.text_input("User ID", st.session_state.user_id)
 
     st.divider()
 
-    # Session info
-    st.subheader("Session")
-    st.text(f"Thread: {st.session_state.thread_id}")
-    st.text(f"User: {st.session_state.user_id}")
+    # Session Card
+    st.markdown("### 💬 Session")
+    st.code(st.session_state.thread_id, language="text")
 
-    if st.button("New Conversation"):
-        st.session_state.thread_id = str(uuid.uuid4())[:8]
-        st.session_state.messages = []
-        st.rerun()
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("New Chat"):
+            st.session_state.thread_id = str(uuid.uuid4())[:8]
+            st.session_state.messages = []
+            st.rerun()
+    with col2:
+        if st.button("Clear Chat"):
+            st.session_state.messages = []
+            st.rerun()
 
     st.divider()
 
-    st.subheader("Try asking:")
+    # Suggestions Card
+    st.markdown("### 💡 Quick Actions")
     if st.session_state.mode == "full":
         st.markdown("""
-        - What are your clinic hours?
-        - I'd like to book an appointment
-        - Which doctors are available?
-        - What's the cancellation policy?
-        - Book me with Dr. Chen tomorrow at 10 AM
-        """)
+- 📅 Book appointment
+- 👨‍⚕️ Available doctors
+- ❌ Cancel booking
+- ⏰ Clinic timings
+""")
     else:
         st.markdown("""
-        - What are your clinic hours?
-        - Which doctors work here?
-        - What's the cancellation policy?
-        - Do you accept insurance?
-        - Where is the clinic located?
-        """)
+- ⏰ Clinic hours
+- 👨‍⚕️ Doctors list
+- 💳 Insurance info
+- 📍 Location
+""")
 
     st.divider()
-    st.caption("Powered by LangGraph + AWS Bedrock")
+    st.caption("Powered by AI Agents")
 
-# --- Main Chat Area ---
-st.title("HealthFirst Medical Clinic")
+# ---------------- Main UI ----------------
+st.title("💙 CarePlus AI Clinic")
+
 if st.session_state.mode == "full":
-    st.caption("Ask questions, book appointments, or request confirmations. The supervisor routes automatically.")
+    st.success("Book appointments, check doctors, and more")
 else:
-    st.caption("Ask me anything about our clinic, doctors, policies, and services.")
+    st.info("Ask about clinic services, doctors, and policies")
 
-# Display chat history
+# ---------------- Chat Display ----------------
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# Chat input
-if prompt := st.chat_input("Type your message..."):
-    # Show user message
+# ---------------- Chat Input ----------------
+if prompt := st.chat_input("Type your question here..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
+
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Get agent response
     config = {
         "configurable": {
             "thread_id": st.session_state.thread_id,
@@ -150,21 +147,24 @@ if prompt := st.chat_input("Type your message..."):
         }
     }
 
-    graph = st.session_state.graph
-
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
+        with st.spinner("🤖 Processing..."):
             if st.session_state.mode == "full":
-                result = asyncio.run(graph.ainvoke(
-                    {"messages": [("user", prompt)]},
-                    config,
-                ))
-            else:
-                result = graph.invoke(
-                    {"messages": [("user", prompt)]},
-                    config,
+                result = asyncio.run(
+                    st.session_state.graph.ainvoke(
+                        {"messages": [("user", prompt)]}, config
+                    )
                 )
+            else:
+                result = st.session_state.graph.invoke(
+                    {"messages": [("user", prompt)]}, config
+                )
+
             response = _extract_text(result["messages"])
             st.markdown(response)
 
     st.session_state.messages.append({"role": "assistant", "content": response})
+
+# ---------------- Footer ----------------
+st.divider()
+st.caption("© 2026 CarePlus AI Clinic | Intelligent Healthcare Assistant")

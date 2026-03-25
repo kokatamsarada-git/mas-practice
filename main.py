@@ -1,5 +1,5 @@
 """
-FastAPI server for HealthFirst Medical Clinic Multi-Agent System
+FastAPI server for CarePlus AI Clinic Multi-Agent System
 Run: uvicorn main:app --reload
 """
 import uuid
@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="HealthFirst Medical Clinic API",
+    title="CarePlus AI Clinic API",
     description="Multi-agent appointment booking system",
     lifespan=lifespan,
 )
