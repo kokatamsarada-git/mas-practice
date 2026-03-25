@@ -87,4 +87,6 @@ except Exception as e:
     print(f"Error (need AWS Bedrock credentials): {e}")
     print("Skipping Part 2. Part 1 above still demonstrates the Store.")
 
- 
+
+
+
