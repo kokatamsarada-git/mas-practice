@@ -2,7 +2,7 @@
 Booking afent for MAS Clinic: Node function for appointment via google calender.
 """
 
-from langgraph.graph import MessagesState
+from agents.state import AgentState
 from config.models import llm
 
 SYSTEM_PROMPT = """You are a booking assistant at HealthFirst Medical Clinic.
@@ -33,7 +33,7 @@ def create_booking_node(calender_tools):
     create a booking node that uses the calender tools for conflict checking and event creation. 
     """
     llm_with_tools = llm.bind_tools(calender_tools)
-    def booking_node(state: MessagesState):
+    def booking_node(state: AgentState):
         messages = [{"role":"system", "content": SYSTEM_PROMPT},] + state["messages"]
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}

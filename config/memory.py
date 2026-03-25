@@ -8,7 +8,7 @@ from langgraph.store.memory import InMemoryStore
 
 #short term memory configuration
 
-checkppointer = InMemorySaver()
+checkpointer = InMemorySaver()
 
 #long term memory configuration
 store = InMemoryStore()
